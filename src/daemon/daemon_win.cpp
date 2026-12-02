@@ -10,13 +10,13 @@ namespace filescope
 	{
 		const wchar_t* pipename = L"\\\\.\\pipe\\FileScopePipe";
 
-		cout << "Daemon waiting for connects\n";
+		std::cout << "Daemon waiting for connects\n";
 
 		while (true)
 		{
 			HANDLE pipe = CreateNamedPipeW
 			(
-				pipe_name,
+				pipename,
 				PIPE_ACCESS_DUPLEX,
 				PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
 				1, 4096, 4096, 0, nullptr
@@ -35,7 +35,15 @@ namespace filescope
 
 				if (ReadFile(pipe, buffer, sizeof(buffer) - 1, &bytes_read, nullptr))
 				{
-					std::string filepath(buffer);
+					std::string filepath(buffer, bytes_read);
+
+					while (!filepath.empty() && (filepath.back() == '\n' || filepath.back() == '\r')) 
+					{
+						filepath.pop_back();
+					}
+
+					std::cout << "[Daemon] Analyzing: " << filepath << "\n";
+
 					std::string response = analyze_file_json(filepath);
 
 					DWORD bytes_written;

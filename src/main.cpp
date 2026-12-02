@@ -5,6 +5,7 @@
 
 #include "cli/options.h"
 #include "cli/runner.h"
+#include "daemon/daemon.h"
 
 int main()
 {
@@ -25,6 +26,12 @@ int main()
             std::string cur;
             std::getline(std::cin, cur);
             args_storage.push_back(cur);
+        }
+
+        if (argc > 1 && std::string(args_storage[2]) == "--daemon") 
+        {
+            filescope::run_daemon();
+            return 0;
         }
 
         std::vector<char*> raw_argv;
