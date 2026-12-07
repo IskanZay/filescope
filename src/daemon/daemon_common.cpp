@@ -19,7 +19,7 @@ namespace filescope
 			nlohmann::json result;
 			result["path"] = filepath;
 			result["size"] = buffer.size();
-			result["format"] = "unknown"; 
+			result["format"] = "unknown";
 
 			nlohmann::json metadata = nlohmann::json::object();
 			nlohmann::json warnings = nlohmann::json::array();

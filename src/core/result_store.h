@@ -8,7 +8,6 @@
 
 namespace filescope
 {
-
 	struct FileReport
 	{
 		std::filesystem::path path;

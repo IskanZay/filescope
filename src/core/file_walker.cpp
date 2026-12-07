@@ -2,6 +2,17 @@
 
 namespace filescope
 {
+    bool is_executable_ext(const std::filesystem::path& p)
+    {
+        std::string ext = p.extension().string();
+        for (auto& c : ext) c = std::tolower(c);
+
+        return ext == ".exe" || ext == ".dll" || ext == ".sys" || 
+            ext == ".so" || ext == ".elf" || ext == ".o" || 
+            ext == ".bin";                                    
+    }
+
+
     std::vector<std::filesystem::path> walk(const std::vector<std::filesystem::path>& inputs, bool recursive)
     {
         std::vector<std::filesystem::path> out;
@@ -20,7 +31,7 @@ namespace filescope
                 {
                     for (auto it = std::filesystem::recursive_directory_iterator(p, ec); !ec && it != std::filesystem::recursive_directory_iterator(); it++)
                     {
-                        if (it->is_regular_file(ec))
+                        if (it->is_regular_file(ec) && is_executable_ext(it->path()))
                         {
                             out.push_back(it->path());
                         }
@@ -30,7 +41,7 @@ namespace filescope
                 {
                     for (auto it = std::filesystem::directory_iterator(p, ec); !ec && it != std::filesystem::directory_iterator(); it++)
                     {
-                        if (it->is_regular_file(ec))
+                        if (it->is_regular_file(ec) && is_executable_ext(it->path()))
                         {
                             out.push_back(it->path());
                         }

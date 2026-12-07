@@ -17,8 +17,7 @@ namespace filescope::cli
 
 		std::pair<std::string, std::string> split_eq(std::string_view arg)
 		{
-			int minus_pos = 2;
-			int eq_pos = arg.find('=');
+            auto eq_pos = arg.find('=');
 			if (eq_pos == std::string::npos)
 			{
 				return { std::string(arg), std::string() };

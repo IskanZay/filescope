@@ -1,52 +1,41 @@
 #include <iostream>
 #include <exception>
-#include <vector>
+#include <string>
 #include <windows.h>
 
 #include "cli/options.h"
 #include "cli/runner.h"
 #include "daemon/daemon.h"
 
-int main()
+int main(int argc, char** argv)
 {
-    /*SetConsoleCP(1251);
-    SetConsoleOutputCP(1251);*/
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
 
     try
     {
-        int argc;
-        std::cin >> argc;
-        std::cin.ignore();
-
-        std::vector<std::string> args_storage;
-        args_storage.push_back("filescope.exe");
-
-        for (int i = 1; i < argc; i++)
+        for (int i = 1; i < argc; ++i)
         {
-            std::string cur;
-            std::getline(std::cin, cur);
-            args_storage.push_back(cur);
+            if (std::string(argv[i]) == "--daemon")
+            {
+                filescope::run_daemon();
+                return 0;
+            }
         }
 
-        if (argc > 1 && std::string(args_storage[2]) == "--daemon") 
+        if (argc < 2)
         {
-            filescope::run_daemon();
+            filescope::cli::print_help();
             return 0;
         }
 
-        std::vector<char*> raw_argv;
-        for (auto& s : args_storage)
-        {
-            raw_argv.push_back(s.data());
-        }
-
         filescope::cli::Runner runner;
-        runner.run(filescope::cli::parse_argv(static_cast<int>(raw_argv.size()), raw_argv.data()));
+        int result = runner.run(filescope::cli::parse_argv(argc, argv));
+        return result;
     }
     catch (const std::exception& e)
     {
-        std::cout << e.what() << '\n';
+        std::cerr << "Error: " << e.what() << '\n';
+        return 1;
     }
-
-    return 0;
 }
